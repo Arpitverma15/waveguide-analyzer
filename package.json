@@ -1,0 +1,8 @@
+{
+  "name": "waveguide-analyzer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Waveguide Mode Analyzer and Cutoff-Frequency Predictor (parallel-plate waveguide)",
+  "scripts": { "test": "node backend/test.js", "dev": "vercel dev" },
+  "engines": { "node": ">=18" }
+}

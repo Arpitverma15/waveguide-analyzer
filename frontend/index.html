@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Waveguide Mode Analyzer and Cutoff-Frequency Predictor</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Interactive Waveguide Mode Analyzer and Cutoff-Frequency Predictor</h1>
+<p class="sub">Perfectly conducting plates at y = 0 and y = b, lossless dielectric (εr, μr), wave travelling in +z. Change any input and everything updates instantly.</p></header>
+<div class="wrap">
+<aside><div class="card">
+<h2>Inputs</h2>
+<label>Mode family</label>
+<select id="mode" style="width:100%"><option value="TE">TE (E along x, n ≥ 1)</option><option value="TM">TM (E in y–z plane, n ≥ 0)</option></select>
+<label>Operating frequency f</label>
+<div class="row"><input id="fv" type="number" step="any" value="10"><select id="fu"><option>Hz</option><option>MHz</option><option selected>GHz</option></select></div>
+<input id="fs" type="range" min="0" max="1000">
+<label>Plate separation b</label>
+<div class="row"><input id="bv" type="number" step="any" value="30"><select id="bu"><option selected>mm</option><option>cm</option><option>m</option></select></div>
+<input id="bs" type="range" min="0" max="1000">
+<label>Relative permittivity εr (≥ 1)</label><input id="er" type="number" step="any" value="1" style="width:100%">
+<label>Relative permeability μr</label><input id="mr" type="number" step="any" value="1" style="width:100%">
+<label>Mode number n</label><input id="n" type="number" step="1" min="1" max="30" value="1" style="width:100%">
+<label>Amplitude E₀ (V/m)</label><input id="E0" type="number" step="any" value="1" style="width:100%">
+<label>Presets</label>
+<div class="pre"><button data-p="0">Air, 10 GHz</button><button data-p="1">Teflon, 12 GHz</button><button data-p="2">εr = 4, n = 3</button><button data-p="3">Below cutoff</button></div>
+</div>
+<div class="card" style="margin-top:14px"><details><summary>Theory used</summary>
+<p><b>Polarization note.</b> With plates at y = 0, b, a TE wave has E tangential to the plates, so E points along x. A truly y-directed E belongs to the TM family (TM₀ is the TEM wave with E purely along y). The TE/TM switch covers both readings of the problem statement. The cutoff formula is the same for both.</p>
+<div class="eq">k = ω√(με),  kc = nπ/b
+β = √(k² − kc²)
+fc = n / (2b√(με))</div>
+<div class="eq">TE: Ex = E₀ sin(kc y) cos(ωt − βz)
+    Hy = +(β/ωμ) Ex
+    Hz = +(kc/ωμ) E₀ cos(kc y) sin(ωt − βz)
+    (E × H points along +z)</div>
+<div class="eq">TM: Ey = E₀ cos(kc y) cos(ωt − βz)
+    Ez = −(kc/β) E₀ sin(kc y) sin(ωt − βz)
+    Hx = −(ωε/β) Ey</div>
+<p>Below cutoff β becomes −jα with α = √(kc² − k²), and every field falls as e^(−αz).</p></details></div>
+</aside>
+<main>
+<div id="msg" class="msg"></div>
+<div class="card"><h2 id="ft">Electric and magnetic field in the y–z plane</h2>
+<div class="tools"><button id="pl">Pause</button><span>Phase ωt <input id="phs" type="range" min="0" max="6.283" step="0.01" value="0"></span>
+<label style="margin:0"><input id="cm" type="checkbox" checked> Colour map</label><label style="margin:0"><input id="ar" type="checkbox" checked> Field lines / arrows</label></div>
+<div class="views">
+<div class="vw"><canvas id="cvE"></canvas><div id="lgE" class="leg"></div></div>
+<div class="vw"><canvas id="cvH"></canvas><div id="lgH" class="leg"></div></div>
+<div class="vw"><canvas id="cvEH"></canvas><div id="lgEH" class="leg"></div></div>
+</div>
+<div id="leg" class="leg"></div></div>
+<div class="card"><h2>Summary and derived quantities</h2><div id="sum" class="sum"></div><div id="der" class="grid"></div><div style="margin-top:10px"><button id="vb">Verify with backend API</button> <span id="vr" class="leg"></span></div></div>
+<div class="card"><h2>Mode comparison at your frequency</h2><div class="three"><canvas id="c0"></canvas><canvas id="c1"></canvas><canvas id="c2"></canvas></div><div class="leg">The first three modes of the chosen family, drawn side by side with the same z-span. Count the lobes across the gap: n half-waves. A mode labelled cut off has f below its cutoff, so its field only decays along z.</div></div>
+<div class="card"><h2>Design and prediction tools</h2><label style="display:flex;gap:8px;align-items:center;margin:0 0 8px">Target cutoff for the selected mode <input id="tg" type="number" step="any" value="5" style="width:90px"> GHz</label><div id="dg" class="grid"></div>
+<div class="three" style="margin-top:12px"><div><canvas id="s1"></canvas><div class="leg">Cutoff versus plate separation b for n = 1 to 5 (selected n bold). The dot is your b and f; curves below the dot are propagating modes.</div></div><div><canvas id="s2"></canvas><div class="leg">Cutoff versus relative permittivity εr. A denser dielectric lowers every cutoff, so more modes propagate.</div></div><div><canvas id="s3"></canvas><div class="leg">Number of propagating modes versus frequency. Each step up is a new mode switching on.</div></div></div></div>
+<div class="two">
+<div class="card"><h2>Cutoff frequencies</h2><div style="overflow-x:auto"><table><thead><tr><th>Mode</th><th>f<sub>c</sub></th><th>Status at your f</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="card"><h2>Frequency axis</h2><canvas id="fq"></canvas><div class="leg">Green region: frequencies where a mode with a tick to its left propagates. Ticks are cutoff frequencies; the triangle is your f.</div>
+<h2 style="margin-top:12px">Dispersion diagram (f versus β)</h2><canvas id="ds"></canvas><div class="leg">Dashed line: free propagation in the medium (β = k). Each mode curve starts at its cutoff.</div></div>
+</div></main></div>
+<script src="app.js"></script></body></html>
